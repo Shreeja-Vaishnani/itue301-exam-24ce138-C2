@@ -151,6 +151,17 @@ story.extend([
         "to reflect the tests and measurements you personally repeat and can explain.",
         styles["Small"],
     ),
+    Paragraph("Submission Screenshot Checklist", styles["Section"]),
+    Paragraph("Included real app screenshots: MyAppointmentsPage with both filters and badges; booking form; Doctor Panel; Dr. Kavya Patel dashboard.", styles["Small"]),
+    Paragraph("Still to capture directly in the named tools:", styles["BodyText"]),
+    Paragraph(
+        "□ Postman/Thunder Client: POST booking 201 and duplicate-slot 409<br/>"
+        "□ Vite build output and DevTools Network with Slow 3G, showing DoctorPanel chunk load<br/>"
+        "□ Postman/Thunder Client response headers: X-Cache MISS and HIT<br/>"
+        "□ Actual backend console: POST request log before [REMINDER] done<br/>"
+        "□ MongoDB Compass: Appointment collection with a saved appointment document",
+        styles["Small"],
+    ),
 ])
 
 doc.build(story)
