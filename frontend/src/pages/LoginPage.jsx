@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+
+export default function LoginPage() {
+  const [mode, setMode] = useState('login')
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' })
+  const [message, setMessage] = useState('')
+  const { login } = useAuth()
+  const navigate = useNavigate()
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setMessage('')
+    const endpoint = mode === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register'
+    const body = mode === 'login'
+      ? { email: form.email, password: form.password }
+      : form
+
+    try {
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.message || 'Unable to continue')
+      if (mode === 'register') {
+        setMode('login')
+        setMessage('Registration successful. Please login.')
+        return
+      }
+      login(data.user, data.token)
+      navigate(data.user.role === 'doctor' ? '/doctor' : '/my-appointments')
+    } catch (error) {
+      setMessage(error.message)
+    }
+  }
+
+  return (
+    <section className="card page-card">
+      <h1>MediSlot {mode === 'login' ? 'Login' : 'Registration'}</h1>
+      <div className="segmented">
+        <button type="button" onClick={() => setMode('login')}>Login</button>
+        <button type="button" onClick={() => setMode('register')}>Register</button>
+      </div>
+      <form onSubmit={submit}>
+        {mode === 'register' && (
+          <>
+            <label>Name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
+            <label>Phone<input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} pattern="[0-9]{10}" required /></label>
+          </>
+        )}
+        <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
+        <label>Password<input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
+        <button type="submit">{mode === 'login' ? 'Login' : 'Register'}</button>
+      </form>
+      {message && <p className="message">{message}</p>}
+    </section>
+  )
+}
