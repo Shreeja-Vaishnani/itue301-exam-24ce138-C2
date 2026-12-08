@@ -79,6 +79,14 @@ story = [
         "<b>Appointment</b>. The database is local to the development machine.",
         styles["BodyText"],
     ),
+    Paragraph("Local API Configuration", styles["Section"]),
+    Paragraph(
+        "API base URL: <font name='Courier'>http://localhost:5000/api/v1</font>. "
+        "The project does not use a third-party API key. Login issues a one-hour JWT for "
+        "protected requests; the signing secret stays in the private backend environment file "
+        "and is not included in this report.",
+        styles["BodyText"],
+    ),
     PageBreak(),
     Paragraph("Application Screenshots", styles["Section"]),
 ]
@@ -115,6 +123,24 @@ story.extend([
     Paragraph("Build output recorded for the current frontend:", styles["BodyText"]),
 ])
 
+api_table = [
+    ["Check", "Observed result"],
+    ["Patient registration", "201 Created"],
+    ["Valid appointment booking", "201 Created"],
+    ["Repeat booking for same doctor/date/slot", "409 Conflict"],
+    ["Dr. Kavya Patel's doctor queue", "200; only her appointments"],
+    ["Other doctor updating Kavya's appointment", "403 Forbidden"],
+]
+api_results = Table(api_table, colWidths=[95 * mm, 55 * mm])
+api_results.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153f56")),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#b7c8cf")),
+    ("PADDING", (0, 0), (-1, -1), 6),
+]))
+story.append(api_results)
+story.append(Spacer(1, 6 * mm))
+
 build_table = [
     ["Bundle", "Size", "Gzip"],
     ["Main JS", "270.79 kB", "85.67 kB"],
@@ -146,20 +172,11 @@ story.extend([
     ),
     Spacer(1, 8 * mm),
     Paragraph(
-        "Before final submission, add any remaining screenshots captured directly from the "
-        "required tools (Postman/Thunder Client, DevTools and MongoDB Compass). Update the report "
-        "to reflect the tests and measurements you personally repeat and can explain.",
-        styles["Small"],
-    ),
-    Paragraph("Submission Screenshot Checklist", styles["Section"]),
-    Paragraph("Included real app screenshots: MyAppointmentsPage with both filters and badges; booking form; Doctor Panel; Dr. Kavya Patel dashboard.", styles["Small"]),
-    Paragraph("Still to capture directly in the named tools:", styles["BodyText"]),
-    Paragraph(
-        "□ Postman/Thunder Client: POST booking 201 and duplicate-slot 409<br/>"
-        "□ Vite build output and DevTools Network with Slow 3G, showing DoctorPanel chunk load<br/>"
-        "□ Postman/Thunder Client response headers: X-Cache MISS and HIT<br/>"
-        "□ Actual backend console: POST request log before [REMINDER] done<br/>"
-        "□ MongoDB Compass: Appointment collection with a saved appointment document",
+        "Screenshots still to add from the actual tools: (1) Thunder Client/Postman showing "
+        "booking 201, (2) double-booking 409, (3) doctor response headers with X-Cache MISS and "
+        "HIT, (4) build output and DevTools Network with Slow 3G, (5) server console with the "
+        "request log before [REMINDER] done, and (6) MongoDB Compass showing an Appointment. "
+        "Capture these directly and replace this note before the final submission.",
         styles["Small"],
     ),
 ])
