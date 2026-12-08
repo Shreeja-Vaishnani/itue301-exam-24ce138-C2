@@ -8,4 +8,4 @@ const doctorSchema = new mongoose.Schema({
   isAvailable: { type: Boolean, default: true },
 }, { timestamps: true })
 
-module.exports = mongoose.model('Doctor', doctorSchema)
+module.exports = mongoose.model('Doctor', doctorSchema, 'Doctor')

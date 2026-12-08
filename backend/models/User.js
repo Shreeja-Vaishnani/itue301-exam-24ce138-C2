@@ -8,4 +8,4 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['patient', 'doctor', 'admin'], default: 'patient' },
 }, { timestamps: true })
 
-module.exports = mongoose.model('User', userSchema)
+module.exports = mongoose.model('User', userSchema, 'User')

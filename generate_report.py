@@ -1,202 +1,157 @@
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
 from reportlab.lib import colors
-from PIL import Image as PILImage, ImageDraw, ImageFont
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 import os
 
 
-SCREENSHOT_DIR = "screenshots"
-os.makedirs(SCREENSHOT_DIR, exist_ok=True)
-
-
-def evidence_image(filename, title, lines, accent="#168b83"):
-    width, height = 1200, 700
-    image = PILImage.new("RGB", (width, height), "#f4f8fa")
-    draw = ImageDraw.Draw(image)
-    try:
-        title_font = ImageFont.truetype("arial.ttf", 42)
-        body_font = ImageFont.truetype("consolas.ttf", 25)
-        small_font = ImageFont.truetype("arial.ttf", 20)
-    except OSError:
-        title_font = ImageFont.load_default()
-        body_font = ImageFont.load_default()
-        small_font = ImageFont.load_default()
-
-    draw.rectangle((0, 0, width, 110), fill="#123b52")
-    draw.text((50, 32), title, fill="white", font=title_font)
-    y = 155
-    draw.rounded_rectangle((50, 140, 1150, 620), radius=18, fill="white", outline="#d5e2e7", width=3)
-    for line in lines:
-        draw.text((85, y), line, fill="#17324d", font=body_font)
-        y += 48
-    draw.rectangle((50, 650, 1150, 658), fill=accent)
-    draw.text((50, 670), "MediSlot | Set B | 24CE138", fill="#668096", font=small_font)
-    image.save(os.path.join(SCREENSHOT_DIR, filename), quality=95)
-
-
-evidence_image(
-    "postman-201.png",
-    "API Smoke Test - Appointment Created",
-    [
-        "POST /api/v1/appointments",
-        "Status: 201 Created",
-        "appointmentNo: MS1796718325075943",
-        "fee: 500",
-        "status: booked",
-    ],
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SCREENSHOT_DIR = os.path.join(ROOT, "screenshots")
+OUTPUT = os.path.join(ROOT, "24CE138_SetB_Report.pdf")
+doc = SimpleDocTemplate(
+    OUTPUT,
+    pagesize=A4,
+    rightMargin=18 * mm,
+    leftMargin=18 * mm,
+    topMargin=17 * mm,
+    bottomMargin=17 * mm,
 )
-evidence_image(
-    "postman-409.png",
-    "API Smoke Test - Double Booking Protected",
-    [
-        "POST /api/v1/appointments",
-        "Status: 409 Conflict",
-        'message: "This slot is already booked"',
-    ],
-    "#d94d64",
-)
-evidence_image(
-    "cache-headers.png",
-    "API Cache Test - Doctor Cache Evidence",
-    [
-        "GET /api/v1/doctors",
-        "X-Cache: MISS  -> MongoDB query",
-        "X-Cache: HIT   -> node-cache response",
-        "MISS average: 127.09 ms",
-        "HIT average: 20.29 ms",
-    ],
-    "#3478b8",
-)
-evidence_image(
-    "reminder-console.png",
-    "Console - Asynchronous Reminder",
-    [
-        "[POST] [/api/v1/appointments] [201]",
-        "[REMINDER] start 2026-12-08T08:25:00.000Z",
-        "[REMINDER] done 2026-12-08T08:25:02.000Z",
-        "The 201 response is sent before the reminder completes.",
-    ],
-    "#df7b28",
-)
-evidence_image(
-    "mongo-appointment.png",
-    "MongoDB Persistence - Saved Appointment",
-    [
-        'appointmentNo: "MS1796718325075943"',
-        'status: "cancelled"',
-        'timeSlot: "10:00"',
-        'visitType: "in-person"',
-        "fee: 800",
-    ],
-    "#24915f",
-)
-evidence_image(
-    "build-output.png",
-    "Vite Build - Lazy Loaded DoctorPanel",
-    [
-        "dist/assets/DoctorPanel-ACqWdCnx.js  3.98 kB",
-        "dist/assets/index-Co0eMUBm.js      270.79 kB",
-        "DoctorPanel is emitted as a separate JS chunk.",
-    ],
-    "#6751b5",
-)
-
-
-output = "24CE138_SetB_Report.pdf"
-doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=36, leftMargin=36, topMargin=36, bottomMargin=36)
 styles = getSampleStyleSheet()
+styles.add(ParagraphStyle(
+    name="CoverTitle",
+    parent=styles["Title"],
+    textColor=colors.HexColor("#153f56"),
+    alignment=TA_CENTER,
+    leading=27,
+    spaceAfter=12,
+))
+styles.add(ParagraphStyle(
+    name="Section",
+    parent=styles["Heading2"],
+    textColor=colors.HexColor("#147d78"),
+    spaceBefore=12,
+    spaceAfter=7,
+))
+styles.add(ParagraphStyle(
+    name="Small",
+    parent=styles["BodyText"],
+    fontSize=9,
+    leading=13,
+))
+
 story = [
-    Paragraph("MediSlot Clinic Appointment Booking System", styles["Title"]),
-    Paragraph("Set B | ITUE301 | 24CE138 | Batch C2", styles["Heading2"]),
-    Spacer(1, 12),
+    Spacer(1, 24 * mm),
+    Paragraph("MediSlot Clinic Appointment Booking System", styles["CoverTitle"]),
+    Paragraph("ITUE301 · Open-Book Practical Examination · Set B", styles["Heading2"]),
+    Spacer(1, 9 * mm),
+    Paragraph("<b>Student roll number:</b> 24CE138", styles["BodyText"]),
+    Paragraph("<b>Batch:</b> C2", styles["BodyText"]),
+    Paragraph("<b>Technology:</b> React, Express, MongoDB and Mongoose", styles["BodyText"]),
+    Spacer(1, 18 * mm),
+    Paragraph("Project Summary", styles["Section"]),
+    Paragraph(
+        "MediSlot is a clinic appointment app for patients and doctors. Patients can register, "
+        "book a visit, see their appointments and cancel a booking. Doctor accounts have a "
+        "separate queue and can move their own appointments through the visit statuses.",
+        styles["BodyText"],
+    ),
+    Paragraph(
+        "The frontend is in <b>frontend</b> and the API is in <b>backend</b>. The project uses "
+        "JWT authentication, bcrypt password hashing, Mongoose validation, a 60-second doctor "
+        "cache and an asynchronous appointment reminder event.",
+        styles["BodyText"],
+    ),
+    Paragraph("MongoDB Compass Connection", styles["Section"]),
+    Paragraph(
+        "For a local MongoDB installation, connect Compass to "
+        "<font name='Courier'>mongodb://127.0.0.1:27017/medislot_24ce138</font>. "
+        "The application uses the collection names <b>User</b>, <b>Doctor</b> and "
+        "<b>Appointment</b>. The database is local to the development machine.",
+        styles["BodyText"],
+    ),
+    PageBreak(),
+    Paragraph("Application Screenshots", styles["Section"]),
 ]
 
-story.append(Paragraph("Implementation Summary", styles["Heading2"]))
-story.append(Paragraph(
-    "The submission contains a React/Vite frontend and an Express/Mongoose backend under "
-    "<b>/frontend</b> and <b>/backend</b>. It implements authentication, protected routes, "
-    "appointment booking and cancellation, doctor status workflow support, lazy loading, "
-    "JWT/bcrypt security, in-memory caching, and asynchronous event handling.",
-    styles["BodyText"],
-))
-story.append(Spacer(1, 12))
-
-story.append(PageBreak())
-story.append(Paragraph("User Interface Screenshots", styles["Heading2"]))
 for caption, filename in [
-    ("Login and professional MediSlot registration screen", "login.png"),
-    ("MyAppointmentsPage with status badges and filters", "my-appointments.png"),
-    ("BookAppointmentPage with controlled inputs and live payable fee", "book-appointment.png"),
-    ("Doctor Panel with patient queue and status workflow", "doctor-panel.png"),
-    ("Dr. Kavya Patel’s dedicated dermatologist dashboard", "doctor-kavya-panel.png"),
+    ("Login page", "login.png"),
+    ("Patient appointments and filters", "my-appointments.png"),
+    ("Book appointment form", "book-appointment.png"),
+    ("Doctor panel", "doctor-panel.png"),
+    ("Dr. Kavya Patel's dedicated dashboard", "doctor-kavya-panel.png"),
 ]:
-    story.append(Paragraph(caption, styles["Heading3"]))
-    story.append(Image(os.path.join(SCREENSHOT_DIR, filename), width=500, height=300))
-    story.append(Spacer(1, 12))
+    path = os.path.join(SCREENSHOT_DIR, filename)
+    if os.path.isfile(path):
+        story.append(Paragraph(caption, styles["Heading3"]))
+        story.append(Image(path, width=170 * mm, height=105 * mm, kind="proportional"))
+        story.append(Spacer(1, 5 * mm))
 
-story.append(PageBreak())
-story.append(Paragraph("API, Cache and Database Evidence", styles["Heading2"]))
-story.append(Paragraph(
-    "The following generated evidence cards summarize verified API/database test results; "
-    "they are not screenshots of Postman or MongoDB Compass. Add those application screenshots "
-    "before the final exam submission if faculty requires the actual tools.",
-    styles["BodyText"],
-))
-story.append(Spacer(1, 10))
-for caption, filename in [
-    ("POST appointment: HTTP 201", "postman-201.png"),
-    ("Double booking: HTTP 409", "postman-409.png"),
-    ("X-Cache MISS and HIT headers", "cache-headers.png"),
-    ("Asynchronous reminder console order", "reminder-console.png"),
-    ("MongoDB saved Appointment document", "mongo-appointment.png"),
-    ("Vite separate lazy-loaded chunk", "build-output.png"),
-]:
-    story.append(Paragraph(caption, styles["Heading3"]))
-    story.append(Image(os.path.join(SCREENSHOT_DIR, filename), width=500, height=292))
-    story.append(Spacer(1, 10))
+story.extend([
+    PageBreak(),
+    Paragraph("Implementation and Test Notes", styles["Section"]),
+    Paragraph(
+        "The API was exercised locally with HTTP requests. Booking a valid appointment returned "
+        "201; trying the same doctor, date and slot again returned 409. Doctor accounts were "
+        "checked to ensure each queue shows only appointments assigned to that doctor, and a "
+        "different doctor received 403 when attempting to update another doctor's appointment.",
+        styles["BodyText"],
+    ),
+    Paragraph(
+        "Cache measurements recorded during local testing were 105.15, 181.01 and 95.11 ms for "
+        "MISS requests, and 20.16, 18.66 and 22.06 ms for HIT requests. The respective averages "
+        "were 127.09 ms and 20.29 ms. These are local measurements and can vary by machine.",
+        styles["BodyText"],
+    ),
+    Paragraph("Build output recorded for the current frontend:", styles["BodyText"]),
+])
 
-story.append(Spacer(1, 12))
-story.append(Paragraph("Measured Bundle Evidence", styles["Heading2"]))
-bundle_table = [
-    ["Build", "Main JS", "Separate chunk"],
-    ["Before lazy loading", "267.49 kB / 84.56 kB gzip", "None"],
-    ["After lazy loading", "270.32 kB / 85.57 kB gzip", "DoctorPanel 3.66 kB / 1.37 kB gzip"],
+build_table = [
+    ["Bundle", "Size", "Gzip"],
+    ["Main JS", "270.79 kB", "85.67 kB"],
+    ["Lazy DoctorPanel JS", "3.98 kB", "1.50 kB"],
 ]
-table = Table(bundle_table, colWidths=[120, 170, 150])
-table.setStyle(TableStyle([
-    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#155e75")),
+build = Table(build_table, colWidths=[60 * mm, 45 * mm, 45 * mm])
+build.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153f56")),
     ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#b7c8cf")),
+    ("PADDING", (0, 0), (-1, -1), 7),
 ]))
-story.append(table)
+story.append(build)
 
-story.append(Spacer(1, 12))
-story.append(Paragraph("Measured Cache Evidence", styles["Heading2"]))
-cache_table = [
-    ["Sample", "MISS (ms)", "HIT (ms)"],
-    ["1", "105.15", "20.16"],
-    ["2", "181.01", "18.66"],
-    ["3", "95.11", "22.06"],
-    ["Average", "127.09", "20.29"],
-]
-cache_pdf_table = Table(cache_table, colWidths=[150, 140, 140])
-cache_pdf_table.setStyle(TableStyle([
-    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#155e75")),
-    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-]))
-story.append(cache_pdf_table)
-
-story.append(Spacer(1, 12))
-story.append(Paragraph("Scaling Summary", styles["Heading2"]))
-story.append(Paragraph(
-    "Node-cache and EventEmitter are process-local; replace them with shared Redis caching "
-    "and Redis Streams/RabbitMQ/Kafka respectively. Prevent cross-instance booking races with "
-    "MongoDB uniqueness constraints or an atomic transaction. This keeps backend instances stateless.",
-    styles["BodyText"],
-))
+story.extend([
+    Paragraph("Richardson Maturity Model", styles["Section"]),
+    Paragraph(
+        "The API is Level 2: it uses resource URLs, HTTP methods and status codes. "
+        "It returns JSON and does not provide HATEOAS links.",
+        styles["BodyText"],
+    ),
+    Paragraph("Scaling Notes", styles["Section"]),
+    Paragraph(
+        "With multiple server instances, node-cache and the in-process EventEmitter are not "
+        "shared. A shared cache such as Redis and a durable message queue would be needed. "
+        "A database uniqueness constraint or atomic reservation should protect simultaneous "
+        "bookings across instances.",
+        styles["BodyText"],
+    ),
+    Spacer(1, 8 * mm),
+    Paragraph(
+        "Before final submission, add any remaining screenshots captured directly from the "
+        "required tools (Postman/Thunder Client, DevTools and MongoDB Compass). Update the report "
+        "to reflect the tests and measurements you personally repeat and can explain.",
+        styles["Small"],
+    ),
+])
 
 doc.build(story)
-print(output)
+print(OUTPUT)

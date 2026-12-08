@@ -8,7 +8,7 @@ Project name: `itue301-exam-24CE138-C2`
 
 ### MongoDB
 1. Install MongoDB Community Server or use MongoDB Atlas.
-2. Create a database named `medislot`.
+2. Connect to `mongodb://127.0.0.1:27017/medislot_24ce138` in MongoDB Compass. The app creates this database and the exact `User`, `Doctor`, and `Appointment` collection names when seeded/used.
 3. Copy `backend/.env.example` to `backend/.env`.
 4. Set `MONGO_URI`, `JWT_SECRET`, and `PORT`.
 5. Run `cd backend && node seed.js` to seed/link three doctors and the two doctor login accounts.
@@ -19,19 +19,32 @@ After signing in as Dr. Kavya Patel, the app opens her dedicated dashboard at `/
 
 ### Backend
 ```powershell
-cd backend
+Set-Location .\backend
 npm install
-npm start
+node server.js
 ```
-The backend starts with `node server.js` on `http://localhost:5000`.
+The backend listens at `http://localhost:5000`. This command is used directly to avoid npm's Windows command-shim issue with the workspace folder's ampersand.
 
 ### Frontend
 ```powershell
-cd frontend
+Set-Location .\frontend
 npm install
-npm run dev
+node .\node_modules\vite\bin\vite.js --host 127.0.0.1 --port 5174
 ```
 Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL=http://localhost:5000` if needed.
+Open `http://127.0.0.1:5174`.
+
+### VS Code Environment Values
+There are no third-party API keys in this project. The frontend uses the local API base URL below; backend settings are in the private, ignored `backend/.env` file.
+
+| Variable | Local value |
+|---|---|
+| `VITE_API_URL` | `http://localhost:5000` |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/medislot_24ce138` |
+| `PORT` | `5000` |
+| `JWT_SECRET` | Keep the local secret from `backend/.env`; do not commit or share it |
+
+For Thunder Client, set the base URL to `http://localhost:5000/api/v1`. Login at `/auth/login` to get a one-hour JWT, then send `Authorization: Bearer <token>` for protected endpoints.
 
 ## API Maturity
 This API reaches **Richardson Maturity Model Level 2**. It uses resource-based URLs and the standard HTTP methods/status codes; response representations are JSON, but it does not implement HATEOAS links. JWT-protected resources use Bearer authentication.
@@ -44,7 +57,7 @@ Run `npm run build` before and after the lazy-loading change. Record exact gzip/
 | Before lazy loading | 267.49 kB (84.56 kB gzip) | None; eagerly included | Baseline build |
 | After lazy loading | 270.79 kB (85.67 kB gzip) | 3.98 kB (1.50 kB gzip) | Doctor-specific panels in separate chunk |
 
-The screenshot in the report should show the build output containing a separate `DoctorPanel` chunk and DevTools Network under Slow 3G showing that chunk only after `/doctor` is opened.
+Before submission, capture the real build output showing the separate `DoctorPanel` chunk and DevTools Network under Slow 3G showing that chunk only after `/doctor` is opened.
 
 ## Cache Response-Time Evidence
 Clear or expire the cache, then collect three `GET /api/v1/doctors` MISS timings and three HIT timings in Postman and enter them here.
@@ -70,3 +83,4 @@ After a successful booking, the `POST /api/v1/appointments` requestLogger line s
 ## Submission
 - Public GitHub repository: `itue301-exam-24CE138-C2`
 - PDF: `24CE138_SetB_Report.pdf`
+- The report includes real screenshots of the app UI. Add actual Postman/Thunder Client, DevTools Network, server console, and MongoDB Compass screenshots yourself; do not treat the recorded API test notes as screenshots from those tools.
