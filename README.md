@@ -49,10 +49,10 @@ Clear or expire the cache, then collect three `GET /api/v1/doctors` MISS timings
 
 | Sample | MISS (ms) | HIT (ms) |
 |---|---:|---:|
-| 1 | — | — |
-| 2 | — | — |
-| 3 | — | — |
-| Average | — | — |
+| 1 | 105.15 | 20.16 |
+| 2 | 181.01 | 18.66 |
+| 3 | 95.11 | 22.06 |
+| Average | 127.09 | 20.29 |
 
 Interpretation: the HIT average is expected to be lower because it returns the cached JavaScript object and avoids a MongoDB query.
 

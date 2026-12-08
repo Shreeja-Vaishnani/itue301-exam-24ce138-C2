@@ -55,11 +55,20 @@ story.append(table)
 
 story.append(Spacer(1, 12))
 story.append(Paragraph("Measured Cache Evidence", styles["Heading2"]))
-story.append(Paragraph(
-    "Complete three MISS and three HIT timings in Postman before final submission and add the "
-    "screenshots/values to this report and README.md.",
-    styles["BodyText"],
-))
+cache_table = [
+    ["Sample", "MISS (ms)", "HIT (ms)"],
+    ["1", "105.15", "20.16"],
+    ["2", "181.01", "18.66"],
+    ["3", "95.11", "22.06"],
+    ["Average", "127.09", "20.29"],
+]
+cache_pdf_table = Table(cache_table, colWidths=[150, 140, 140])
+cache_pdf_table.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#155e75")),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+]))
+story.append(cache_pdf_table)
 
 story.append(Spacer(1, 12))
 story.append(Paragraph("Scaling Summary", styles["Heading2"]))
