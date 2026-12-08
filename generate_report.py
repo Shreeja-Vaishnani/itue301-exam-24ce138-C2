@@ -57,6 +57,17 @@ story = [
     Paragraph("<b>Student roll number:</b> 24CE138", styles["BodyText"]),
     Paragraph("<b>Batch:</b> C2", styles["BodyText"]),
     Paragraph("<b>Technology:</b> React, Express, MongoDB and Mongoose", styles["BodyText"]),
+    Paragraph(
+        "<b>GitHub repository:</b> "
+        "<link href='https://github.com/Shreeja-Vaishnani/itue301-exam-24ce138-C2'>"
+        "github.com/Shreeja-Vaishnani/itue301-exam-24ce138-C2</link>",
+        styles["BodyText"],
+    ),
+    Paragraph(
+        "<b>Application source commit:</b> "
+        "763fbfa7b7301bde25c0c51fb83ed4a28c4a7402",
+        styles["BodyText"],
+    ),
     Spacer(1, 18 * mm),
     Paragraph("Project Summary", styles["Section"]),
     Paragraph(
