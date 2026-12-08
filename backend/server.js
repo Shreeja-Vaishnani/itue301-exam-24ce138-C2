@@ -30,6 +30,10 @@ app.use((req, res, next) => {
 })
 app.use(requestLogger)
 
+app.get('/api/v1', (req, res) => {
+  res.status(200).json({ success: true, message: 'MediSlot API v1 is running' })
+})
+
 app.post('/api/v1/auth/register', async (req, res, next) => {
   try {
     const { name, email, password, phone } = req.body

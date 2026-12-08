@@ -23,7 +23,7 @@ Set-Location .\backend
 npm install
 node server.js
 ```
-The backend listens at `http://localhost:5000`. This command is used directly to avoid npm's Windows command-shim issue with the workspace folder's ampersand.
+The backend listens at `http://localhost:5000`. `GET http://localhost:5000/api/v1` returns a simple API health response. This command is used directly to avoid npm's Windows command-shim issue with the workspace folder's ampersand.
 
 ### Frontend
 ```powershell
