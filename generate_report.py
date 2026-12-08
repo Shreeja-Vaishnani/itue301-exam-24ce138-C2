@@ -65,7 +65,7 @@ story = [
     ),
     Paragraph(
         "<b>Application source commit:</b> "
-        "763fbfa7b7301bde25c0c51fb83ed4a28c4a7402",
+        "5c7ea3c3b0b9b37d560df628f64daf71d1937490",
         styles["BodyText"],
     ),
     Spacer(1, 18 * mm),
@@ -108,6 +108,7 @@ for caption, filename in [
     ("Book appointment form", "book-appointment.png"),
     ("Doctor panel", "doctor-panel.png"),
     ("Dr. Kavya Patel's dedicated dashboard", "doctor-kavya-panel.png"),
+    ("API v1 health response in the browser", "api-v1-root.png"),
 ]:
     path = os.path.join(SCREENSHOT_DIR, filename)
     if os.path.isfile(path):
