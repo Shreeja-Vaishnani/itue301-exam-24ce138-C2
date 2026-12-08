@@ -11,9 +11,11 @@ Project name: `itue301-exam-24CE138-C2`
 2. Create a database named `medislot`.
 3. Copy `backend/.env.example` to `backend/.env`.
 4. Set `MONGO_URI`, `JWT_SECRET`, and `PORT`.
-5. Optional: run `cd backend && node seed.js` to seed three doctors.
+5. Run `cd backend && node seed.js` to seed/link three doctors and the two doctor login accounts.
 
 For doctor login, create or update a User document directly in MongoDB with `role: "doctor"`. The public register endpoint always creates `patient` users.
+The seed script also links each seeded doctor to a doctor login account. Demo credentials: `doctor@medislot.com` / `Doctor@123` for Dr. Aarav Shah and `kavya@medislot.com` / `Doctor@123` for Dr. Kavya Patel. Change these passwords before deploying anywhere other than a local exam demo.
+After signing in as Dr. Kavya Patel, the app opens her dedicated dashboard at `/doctor/kavya-patel`. Doctor queues and status changes are scoped to the logged-in doctor profile.
 
 ### Backend
 ```powershell
@@ -40,7 +42,7 @@ Run `npm run build` before and after the lazy-loading change. Record exact gzip/
 | Build | Main JS bundle | DoctorPanel chunk | Notes |
 |---|---:|---:|---|
 | Before lazy loading | 267.49 kB (84.56 kB gzip) | None; eagerly included | Baseline build |
-| After lazy loading | 270.32 kB (85.57 kB gzip) | 3.66 kB (1.37 kB gzip) | Enhanced DoctorPanel separate chunk |
+| After lazy loading | 270.79 kB (85.67 kB gzip) | 3.98 kB (1.50 kB gzip) | Doctor-specific panels in separate chunk |
 
 The screenshot in the report should show the build output containing a separate `DoctorPanel` chunk and DevTools Network under Slow 3G showing that chunk only after `/doctor` is opened.
 

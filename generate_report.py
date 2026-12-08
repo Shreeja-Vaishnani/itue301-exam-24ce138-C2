@@ -37,7 +37,7 @@ def evidence_image(filename, title, lines, accent="#168b83"):
 
 evidence_image(
     "postman-201.png",
-    "Postman - Appointment Created",
+    "API Smoke Test - Appointment Created",
     [
         "POST /api/v1/appointments",
         "Status: 201 Created",
@@ -48,7 +48,7 @@ evidence_image(
 )
 evidence_image(
     "postman-409.png",
-    "Postman - Double Booking Protected",
+    "API Smoke Test - Double Booking Protected",
     [
         "POST /api/v1/appointments",
         "Status: 409 Conflict",
@@ -58,7 +58,7 @@ evidence_image(
 )
 evidence_image(
     "cache-headers.png",
-    "Postman - Doctor Cache Evidence",
+    "API Cache Test - Doctor Cache Evidence",
     [
         "GET /api/v1/doctors",
         "X-Cache: MISS  -> MongoDB query",
@@ -81,7 +81,7 @@ evidence_image(
 )
 evidence_image(
     "mongo-appointment.png",
-    "MongoDB Compass - Saved Appointment",
+    "MongoDB Persistence - Saved Appointment",
     [
         'appointmentNo: "MS1796718325075943"',
         'status: "cancelled"',
@@ -95,8 +95,8 @@ evidence_image(
     "build-output.png",
     "Vite Build - Lazy Loaded DoctorPanel",
     [
-        "dist/assets/DoctorPanel-DhF1nq7d.js  3.66 kB",
-        "dist/assets/index-CDLEyhGD.js      270.32 kB",
+        "dist/assets/DoctorPanel-ACqWdCnx.js  3.98 kB",
+        "dist/assets/index-Co0eMUBm.js      270.79 kB",
         "DoctorPanel is emitted as a separate JS chunk.",
     ],
     "#6751b5",
@@ -129,6 +129,7 @@ for caption, filename in [
     ("MyAppointmentsPage with status badges and filters", "my-appointments.png"),
     ("BookAppointmentPage with controlled inputs and live payable fee", "book-appointment.png"),
     ("Doctor Panel with patient queue and status workflow", "doctor-panel.png"),
+    ("Dr. Kavya Patel’s dedicated dermatologist dashboard", "doctor-kavya-panel.png"),
 ]:
     story.append(Paragraph(caption, styles["Heading3"]))
     story.append(Image(os.path.join(SCREENSHOT_DIR, filename), width=500, height=300))
@@ -136,6 +137,13 @@ for caption, filename in [
 
 story.append(PageBreak())
 story.append(Paragraph("API, Cache and Database Evidence", styles["Heading2"]))
+story.append(Paragraph(
+    "The following generated evidence cards summarize verified API/database test results; "
+    "they are not screenshots of Postman or MongoDB Compass. Add those application screenshots "
+    "before the final exam submission if faculty requires the actual tools.",
+    styles["BodyText"],
+))
+story.append(Spacer(1, 10))
 for caption, filename in [
     ("POST appointment: HTTP 201", "postman-201.png"),
     ("Double booking: HTTP 409", "postman-409.png"),

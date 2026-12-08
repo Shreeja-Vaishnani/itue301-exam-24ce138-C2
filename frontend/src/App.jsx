@@ -26,6 +26,16 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/doctor/kavya-patel"
+            element={
+              <ProtectedRoute role="doctor">
+                <Suspense fallback={<p className="loading">Loading Dr. Kavya Patel’s dashboard…</p>}>
+                  <DoctorPanel expectedDoctor="Dr. Kavya Patel" />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

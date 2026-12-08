@@ -33,7 +33,9 @@ export default function LoginPage() {
         return
       }
       login(data.user, data.token)
-      navigate(data.user.role === 'doctor' ? '/doctor' : '/my-appointments')
+      navigate(data.user.role === 'doctor'
+        ? data.user.email === 'kavya@medislot.com' ? '/doctor/kavya-patel' : '/doctor'
+        : '/my-appointments')
     } catch (error) {
       setMessage(error.message)
     }

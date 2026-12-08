@@ -24,6 +24,10 @@ const allowedSlots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:
 
 app.use(cors())
 app.use(express.json())
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
 app.use(requestLogger)
 
 app.post('/api/v1/auth/register', async (req, res, next) => {
@@ -74,10 +78,23 @@ app.get('/api/v1/doctors', async (req, res, next) => {
   }
 })
 
+app.get('/api/v1/doctors/me', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const doctor = await Doctor.findOne({ userId: req.user.id })
+    if (!doctor) return res.status(403).json({ success: false, message: 'No doctor profile is linked to this account' })
+    res.status(200).json({ success: true, doctor })
+  } catch (error) {
+    next(error)
+  }
+})
+
 app.patch('/api/v1/doctors/:id', authGuard, authorize('doctor'), async (req, res, next) => {
   try {
     const doctor = await Doctor.findById(req.params.id)
     if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' })
+    if (!doctor.userId || doctor.userId.toString() !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'You can update only your own doctor profile' })
+    }
     doctor.isAvailable = !doctor.isAvailable
     await doctor.save()
     doctorCache.del('doctors:all')
@@ -144,7 +161,12 @@ app.get('/api/v1/appointments/my', authGuard, authorize('patient'), async (req, 
 
 app.get('/api/v1/appointments/doctor', authGuard, authorize('doctor'), async (req, res, next) => {
   try {
-    const appointments = await Appointment.find({ status: { $ne: 'cancelled' } })
+    const doctor = await Doctor.findOne({ userId: req.user.id })
+    if (!doctor) return res.status(403).json({ success: false, message: 'No doctor profile is linked to this account' })
+    const appointments = await Appointment.find({
+      doctorId: doctor._id,
+      status: { $ne: 'cancelled' },
+    })
       .populate('patientId', 'name email phone')
       .populate('doctorId', 'name specialization')
       .sort({ date: 1, timeSlot: 1 })
@@ -177,6 +199,10 @@ app.patch('/api/v1/appointments/:id/status', authGuard, authorize('doctor'), asy
   try {
     const appointment = await Appointment.findById(req.params.id)
     if (!appointment) return res.status(404).json({ success: false, message: 'Appointment not found' })
+    const doctor = await Doctor.findOne({ userId: req.user.id })
+    if (!doctor || appointment.doctorId.toString() !== doctor._id.toString()) {
+      return res.status(403).json({ success: false, message: 'You can update only your own patients' })
+    }
     const order = ['booked', 'checked-in', 'in-consultation', 'completed']
     const current = order.indexOf(appointment.status)
     const nextStatus = order[current + 1]

@@ -9,21 +9,34 @@ const nextLabel = {
   completed: null,
 }
 
-export default function DoctorPanel() {
+export default function DoctorPanel({ expectedDoctor }) {
   const { token, user } = useAuth()
+  const [doctor, setDoctor] = useState(null)
   const [appointments, setAppointments] = useState([])
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
 
   const loadAppointments = async () => {
     setLoading(true)
+    setMessage('')
     try {
-      const response = await fetch(`${API_URL}/api/v1/appointments/doctor`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.message || 'Unable to load appointments')
-      setAppointments(data.appointments || [])
+      const headers = { Authorization: `Bearer ${token}` }
+      const [doctorResponse, appointmentsResponse] = await Promise.all([
+        fetch(`${API_URL}/api/v1/doctors/me`, { headers }),
+        fetch(`${API_URL}/api/v1/appointments/doctor`, { headers }),
+      ])
+      const [doctorData, appointmentsData] = await Promise.all([
+        doctorResponse.json(),
+        appointmentsResponse.json(),
+      ])
+      if (!doctorResponse.ok) throw new Error(doctorData.message || 'Unable to load doctor profile')
+      if (!appointmentsResponse.ok) throw new Error(appointmentsData.message || 'Unable to load appointments')
+      setDoctor(doctorData.doctor)
+      setAppointments(appointmentsData.appointments || [])
+      if (expectedDoctor && doctorData.doctor.name !== expectedDoctor) {
+        setAppointments([])
+        setMessage(`${expectedDoctor}’s dashboard is available only to that doctor account.`)
+      }
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -33,7 +46,7 @@ export default function DoctorPanel() {
 
   useEffect(() => {
     loadAppointments()
-  }, [token])
+  }, [token, expectedDoctor])
 
   const moveStatus = async (appointmentId) => {
     const appointment = appointments.find((item) => item._id === appointmentId)
@@ -71,8 +84,8 @@ export default function DoctorPanel() {
       <div className="panel-heading">
         <div>
           <p className="eyebrow">CLINIC WORKSPACE</p>
-          <h1>Doctor Panel</h1>
-          <p>Welcome, <strong>{user?.name || 'Doctor'}</strong>. Manage today’s patient flow.</p>
+          <h1>{doctor?.name || user?.name || 'Doctor Panel'}</h1>
+          <p>{doctor?.specialization || 'Clinic doctor'} · Manage your patient flow and visit status.</p>
         </div>
         <button className="secondary-button" type="button" onClick={loadAppointments}>Refresh queue</button>
       </div>
