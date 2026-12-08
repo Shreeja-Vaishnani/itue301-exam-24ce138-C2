@@ -63,8 +63,11 @@ export default function MyAppointmentsPage() {
   )
 
   return (
-    <section>
-      <h1>My Appointments</h1>
+    <section className="appointments-page">
+      <div className="page-heading">
+        <div><p className="eyebrow">PATIENT PORTAL</p><h1>My Appointments</h1></div>
+        <span className="count-pill">{appointments.length} appointment{appointments.length === 1 ? '' : 's'}</span>
+      </div>
       <div className="filters">
         <label>Status
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>

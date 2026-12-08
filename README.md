@@ -40,7 +40,7 @@ Run `npm run build` before and after the lazy-loading change. Record exact gzip/
 | Build | Main JS bundle | DoctorPanel chunk | Notes |
 |---|---:|---:|---|
 | Before lazy loading | 267.49 kB (84.56 kB gzip) | None; eagerly included | Baseline build |
-| After lazy loading | 269.01 kB (85.18 kB gzip) | 0.35 kB (0.25 kB gzip) | `React.lazy + Suspense` separate chunk |
+| After lazy loading | 270.32 kB (85.57 kB gzip) | 3.66 kB (1.37 kB gzip) | Enhanced DoctorPanel separate chunk |
 
 The screenshot in the report should show the build output containing a separate `DoctorPanel` chunk and DevTools Network under Slow 3G showing that chunk only after `/doctor` is opened.
 

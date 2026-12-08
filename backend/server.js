@@ -142,6 +142,18 @@ app.get('/api/v1/appointments/my', authGuard, authorize('patient'), async (req, 
   }
 })
 
+app.get('/api/v1/appointments/doctor', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find({ status: { $ne: 'cancelled' } })
+      .populate('patientId', 'name email phone')
+      .populate('doctorId', 'name specialization')
+      .sort({ date: 1, timeSlot: 1 })
+    res.status(200).json({ success: true, appointments })
+  } catch (error) {
+    next(error)
+  }
+})
+
 app.patch('/api/v1/appointments/:id/cancel', authGuard, authorize('patient'), async (req, res, next) => {
   try {
     const appointment = await Appointment.findById(req.params.id)

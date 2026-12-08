@@ -43,8 +43,13 @@ export default function BookAppointmentPage() {
   }
 
   return (
-    <section className="card page-card">
-      <h1>Book Appointment</h1>
+    <section className="booking-layout">
+      <div className="booking-heading">
+        <p className="eyebrow">APPOINTMENT DESK</p>
+        <h1>Book your visit</h1>
+        <p>Choose a specialist, preferred date and visit format.</p>
+      </div>
+      <div className="card booking-card">
       <form onSubmit={submit}>
         <label>Doctor
           <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required>
@@ -70,6 +75,7 @@ export default function BookAppointmentPage() {
         <button type="submit">Book Appointment</button>
       </form>
       {message && <p className="message">{message}</p>}
+      </div>
     </section>
   )
 }

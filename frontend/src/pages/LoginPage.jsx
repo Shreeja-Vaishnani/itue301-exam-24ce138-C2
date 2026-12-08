@@ -40,11 +40,19 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="card page-card">
-      <h1>MediSlot {mode === 'login' ? 'Login' : 'Registration'}</h1>
+    <section className="auth-layout">
+      <div className="auth-visual">
+        <p className="eyebrow light">MEDISLOT CLINIC</p>
+        <h1>Care that moves<br />at the right moment.</h1>
+        <p>Book appointments, track your visit, and keep the clinic queue organised.</p>
+        <div className="visual-points"><span>✓ Protected patient portal</span><span>✓ Live doctor workflow</span><span>✓ Secure appointment booking</span></div>
+      </div>
+      <div className="card auth-card">
+      <p className="eyebrow">WELCOME</p>
+      <h1>{mode === 'login' ? 'Sign in to MediSlot' : 'Create patient account'}</h1>
       <div className="segmented">
-        <button type="button" onClick={() => setMode('login')}>Login</button>
-        <button type="button" onClick={() => setMode('register')}>Register</button>
+        <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Login</button>
+        <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>Register</button>
       </div>
       <form onSubmit={submit}>
         {mode === 'register' && (
@@ -58,6 +66,7 @@ export default function LoginPage() {
         <button type="submit">{mode === 'login' ? 'Login' : 'Register'}</button>
       </form>
       {message && <p className="message">{message}</p>}
+      </div>
     </section>
   )
 }
